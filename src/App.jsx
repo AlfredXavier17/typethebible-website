@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { BOOKS, TRANSLATIONS, fetchChapter } from "./bible";
+import BibleMap from "./biblemap";
+import Home from "./Home";
+import Stats from "./stats.jsx";
 import { load, save } from "./storage";
 import Typing from "./Typing";
-import Home from "./Home";
 
 export default function App() {
   const [data, setData] = useState(load);
   const [home, setHome] = useState(true);
+  const [view, setView] = useState("type");
   const [testament, setTestament] = useState("OT");
   const [book, setBook] = useState(null);
   const [chapter, setChapter] = useState(null);
@@ -46,12 +49,24 @@ export default function App() {
       return { ...d, partial, history: [...d.history, record] };
     });
 
+  const openChapter = (b, n) => {
+    setBook(b);
+    setTestament(b.testament);
+    setChapter(n);
+    setView("type");
+  };
+
   if (home) return <Home onStart={() => setHome(false)} />;
 
   return (
     <div className="app-container">
       <div className="sidebar">
         <button className="back-home-btn" onClick={() => setHome(true)}>← Home</button>
+        <nav className="views">
+          {[["type", "Type"], ["stats", "Stats"], ["map", "Map"]].map(([id, label]) => (
+            <button key={id} className={view === id ? "active" : ""} onClick={() => setView(id)}>{label}</button>
+          ))}
+        </nav>
         <label className="translation">
           Translation
           <select value={translation} onChange={(e) => setData({ ...data, translation: e.target.value })}>
@@ -67,7 +82,7 @@ export default function App() {
           {BOOKS.filter((b) => b.testament === testament).map((b) => {
             const count = [...done].filter((d) => d.startsWith(`${b.id}.`)).length;
             return (
-              <button key={b.id} className={`book-item ${book?.id === b.id ? "active" : ""}`} onClick={() => { setBook(b); setChapter(null); }}>
+              <button key={b.id} className={`book-item ${book?.id === b.id ? "active" : ""}`} onClick={() => { setBook(b); setChapter(null); setView("type"); }}>
                 {b.name}
                 {count > 0 && <small> {count}/{b.chapters}</small>}
               </button>
@@ -76,6 +91,10 @@ export default function App() {
         </div>
       </div>
       <div className="main-content">
+        {view === "stats" && <Stats history={data.history} />}
+        {view === "map" && <BibleMap history={data.history} onOpen={openChapter} />}
+        {view === "type" && (
+          <>
         <div className="chapter-nav">
           <h3>{book ? book.name : "Select a book"}</h3>
           <div className="chapters-list">
@@ -98,6 +117,8 @@ export default function App() {
             <Typing key={key} verses={loaded.verses} title={`${book.name} ${chapter}`} saved={data.partial[key]} onSave={savePartial} onComplete={complete} />
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   );
