@@ -578,3 +578,15 @@ html {
   text-align: center;
   margin-top: 5px;
 }
+
+/* React version */
+.book-item, .chapter-item { font: inherit; }
+.book-item { display: block; width: 100%; text-align: left; }
+.chapter-item.done { box-shadow: inset 0 -3px var(--correct); }
+.translation { display: grid; gap: 6px; margin: 12px; }
+.translation select { padding: 8px; background: var(--secondary); color: var(--text-primary); border: 1px solid var(--border); }
+.typing-area { width: 100%; text-align: center; }
+.ghost-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.typing-area:focus-within .typing-box { outline: 2px solid var(--accent); }
+progress { width: min(100%, 500px); margin-top: 20px; accent-color: var(--accent); }
+.link-button { background: none; border: 0; color: var(--accent); cursor: pointer; margin-top: 16px; text-decoration: underline; }
