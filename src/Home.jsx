@@ -1,4 +1,4 @@
-export default function Home({ onStart }) {
+export default function Home({ onOpen, streak, gems, mapped }) {
   return (
     <div id="home-page" className="home-page">
     <div className="home-content">
@@ -9,25 +9,20 @@ export default function Home({ onStart }) {
         <p>Practice typing with the entire Bible at your fingertips. Choose any book, chapter, or verse and improve your typing speed and accuracy while immersing yourself in God's Word.</p>
 
         <div className="home-features">
-          <div className="feature-item">
-            <span className="feature-icon">⌨️</span>
-            <span>Real-time WPM & accuracy tracking</span>
-          </div>
-          <div className="feature-item">
-            <span className="feature-icon">📚</span>
-            <span>Complete Bible - Old & New Testament</span>
-          </div>
-          <div className="feature-item">
-            <span className="feature-icon">📊</span>
-            <span>Track your progress chapter by chapter</span>
-          </div>
-          <div className="feature-item">
-            <span className="feature-icon">🎯</span>
-            <span>Accurate error tracking</span>
-          </div>
+          {[
+            ["🔥", "Keep your streak", `${streak === 0 ? "Start your first" : streak} week${streak === 1 ? "" : "s"}! A chapter a week keeps it alive`, "stats"],
+            ["💎", "Earn gems", `${gems} to spend on translations, themes and freezes`, "shop"],
+            ["🗺️", "Conquer the map", `${mapped} chapter${mapped === 1 ? "" : "s"} filled in. Can you get all 66 books?`, "map"],
+            ["⚡", "Beat your best", "Chase a higher WPM and accuracy", "stats"],
+          ].map(([icon, title, text, target]) => (
+            <button className="feature-item" key={title} onClick={() => onOpen(target)}>
+              <span className="feature-icon">{icon}</span>
+              <span><strong>{title}</strong><br />{text}</span>
+            </button>
+          ))}
         </div>
 
-        <button onClick={onStart} className="cta-button">Start Typing Practice</button>
+        <button onClick={() => onOpen("type")} className="cta-button">Start Typing</button>
       </div>
 
       <div className="extension-promo">

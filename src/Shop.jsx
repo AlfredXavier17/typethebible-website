@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TRANSLATIONS } from "./bible";
+import { TRANSLATIONS, fetchTranslations, fullName } from "./bible";
 import { gemBalance } from "./stats";
 
 const THEMES = [["parchment", "Parchment"], ["midnight", "Midnight"], ["forest", "Forest"]];
@@ -12,10 +12,7 @@ export default function Shop({ data, setData }) {
     const gems = gemBalance(data);
 
     useEffect(() => {
-    fetch("https://bible.helloao.org/api/available_translations.json")
-        .then((res) => (res.ok ? res.json() : Promise.reject()))
-        .then((json) => setList(json.translations))
-        .catch(() => setError(true));
+    fetchTranslations().then(setList, () => setError(true));
     }, []);
 
     const buy = (item, cost, changes) =>
@@ -68,10 +65,10 @@ export default function Shop({ data, setData }) {
         {matches.map((t) => (
         <div className="row" key={t.id}>
             <span>
-            {t.englishName || t.name} <small>({t.languageEnglishName}{t.numberOfBooks < 66 ? `, ${t.numberOfBooks} books only` : ""})</small>
+            {fullName(t)} <small>({t.languageEnglishName}{t.numberOfBooks < 66 ? `, ${t.numberOfBooks} books only` : ""})</small>
             </span>
             {owned.has(t.id) ? <span>Owned</span> : button(PRICE.translation, () =>
-            buy(t.id, PRICE.translation, (d) => ({ translation: t.id, owned: [...d.owned, { id: t.id, name: t.englishName || t.name }] })))}
+            buy(t.id, PRICE.translation, (d) => ({ translation: t.id, owned: [...d.owned, { id: t.id, name: fullName(t) }] })))}
         </div>
         ))}
     </div>

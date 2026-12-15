@@ -1,4 +1,4 @@
-import { BOOKS, TRANSLATIONS } from "./bible";
+import { BOOKS } from "./bible";
 import { completed } from "./stats";
 
 // [section name, first book, last book]
@@ -9,23 +9,24 @@ const SECTIONS = [
 ];
 const position = (id) => BOOKS.findIndex((b) => b.id === id);
 
-export default function BibleMap({ history, started, translation, onOpen }) {
+export default function BibleMap({ books, history, started, translation, name, onOpen }) {
     const done = completed(history, translation);
-    const total = BOOKS.reduce((sum, b) => sum + b.chapters, 0);
-    const translationName = TRANSLATIONS.find((t) => t.id === translation)?.name || translation;
+    const total = books.reduce((sum, b) => sum + b.chapters, 0);
 
     return (
     <div className="page">
-        <h1>Your {translationName} Bible Map</h1>
+        <h1>Your Bible map</h1>
         <p>
         {done.size} of {total} chapters ({((done.size / total) * 100).toFixed(1)}%). Each square is a
-        chapter in {translationName}. Green is finished, orange is in progress. Select one to type it.
+        chapter in the {name}. Green is finished, orange is in progress. Select one to type it.
         </p>
-        {SECTIONS.map(([name, first, last]) => (
-        <section key={name}>
-            <h2>{name}</h2>
+        {SECTIONS.map(([section, first, last]) => {
+        const inSection = books.filter((b) => position(b.id) >= position(first) && position(b.id) <= position(last));
+        return inSection.length > 0 && (
+        <section key={section}>
+            <h2>{section}</h2>
             <div className="map">
-            {BOOKS.slice(position(first), position(last) + 1).map((book) => {
+            {inSection.map((book) => {
                 const chapters = Array.from({ length: book.chapters }, (_, i) => i + 1);
                 const full = chapters.every((n) => done.has(`${book.id}.${n}`));
                 return (
@@ -47,7 +48,8 @@ export default function BibleMap({ history, started, translation, onOpen }) {
             })}
             </div>
         </section>
-        ))}
+        );
+        })}
     </div>
     );
 }

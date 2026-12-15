@@ -52,3 +52,29 @@ export async function fetchChapter(translation, book, chapter) {
   }
   return cache.get(url);
 }
+
+const getJson = (path) =>
+  fetch(`https://bible.helloao.org/api/${path}`).then((res) => (res.ok ? res.json() : Promise.reject()));
+
+let translationList;
+export function fetchTranslations() {
+  translationList ??= getJson("available_translations.json")
+    .then((json) => json.translations)
+    .catch((error) => {
+      translationList = undefined;
+      throw error;
+    });
+  return translationList;
+}
+
+// Some entries only carry an abbreviation in one of the name fields, so take the first real name.
+export const fullName = (t) =>
+  [t.englishName, t.name].find((n) => n && n !== t.id && n !== t.shortName && n.length > 5) ||
+  t.englishName || t.name || t.id;
+
+// The books this translation actually has, with its chapter counts.
+export async function fetchBooks(translation) {
+  const { books } = await getJson(`${translation}/books.json`);
+  const counts = new Map(books.map((b) => [b.id, b.numberOfChapters]));
+  return BOOKS.filter((b) => counts.has(b.id)).map((b) => ({ ...b, chapters: counts.get(b.id) || b.chapters }));
+}
