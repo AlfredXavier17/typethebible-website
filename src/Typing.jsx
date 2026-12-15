@@ -1,8 +1,8 @@
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const zero = { index: 0, correct: 0, keys: 0, chars: 0, ms: 0 };
 
-export default function Typing({ verses, title, saved, onSave, onComplete }) {
+export default function Typing({ verses, title, saved, onSave, onComplete, onView }) {
   const [run, setRun] = useState(saved && saved.index < verses.length ? saved : zero);
   const [input, setInput] = useState("");
   const [result, setResult] = useState(null);
@@ -43,6 +43,7 @@ export default function Typing({ verses, title, saved, onSave, onComplete }) {
         wpm: Math.round(next.chars / 5 / (next.ms / 60000)),
         accuracy: Math.round((next.correct / next.keys) * 100),
         seconds: Math.round(next.ms / 1000),
+        verses: next.index,
       };
       setResult(stats);
       onComplete(stats);
@@ -71,6 +72,10 @@ export default function Typing({ verses, title, saved, onSave, onComplete }) {
           ))}
         </div>
         <button className="cta-button" onClick={restart}>Retake chapter</button>
+        <div className="result-links">
+          <button className="cta-button" onClick={() => onView("stats")}>View stats</button>
+          <button className="cta-button" onClick={() => onView("map")}>View Bible map</button>
+        </div>
       </>
     );
 

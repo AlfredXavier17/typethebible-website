@@ -1,6 +1,6 @@
 // All saved progress lives under one versioned key, so it can be migrated to accounts later.
 const KEY = "ttb:v1";
-const empty = () => ({ translation: "BSB", history: [], partial: {} });
+const empty = () => ({ translation: "BSB", history: [], partial: {}, owned: [], purchases: [], frozen: [], themes: [], theme: "default", hideSide: false, hideTop: false });
 
 export function load() {
   try {

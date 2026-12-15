@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { BOOKS, TRANSLATIONS, fetchChapter } from "./bible";
-import BibleMap from "./biblemap";
+import BibleMap from "./BibleMap";
 import Home from "./Home";
-import Stats from "./stats.jsx";
+import Shop from "./Shop";
+import { applyFreezes, completed, gemBalance } from "./stats";
+import Stats from "./Stats.jsx";
 import { load, save } from "./storage";
 import Typing from "./Typing";
 
 export default function App() {
-  const [data, setData] = useState(load);
+  const [data, setData] = useState(() => applyFreezes(load()));
   const [home, setHome] = useState(true);
   const [view, setView] = useState("type");
   const [testament, setTestament] = useState("OT");
@@ -31,7 +33,15 @@ export default function App() {
     return () => { stale = true; };
   }, [key, retry]);
 
-  const done = new Set(data.history.map((h) => `${h.book}.${h.chapter}`));
+  useEffect(() => { document.documentElement.dataset.theme = data.theme; }, [data.theme]);
+
+  const done = completed(data.history, translation);
+  const started = new Set(
+    Object.entries(data.partial)
+      .filter(([k, run]) => k.startsWith(`${translation}.`) && run.index > 0)
+      .map(([k]) => k.slice(translation.length + 1))
+  );
+  const toggle = (field) => setData((d) => ({ ...d, [field]: !d[field] }));
 
   const savePartial = (run) =>
     setData((d) => {
@@ -46,7 +56,7 @@ export default function App() {
       const partial = { ...d.partial };
       delete partial[key];
       const record = { book: book.id, chapter, translation, ...stats, date: new Date().toISOString() };
-      return { ...d, partial, history: [...d.history, record] };
+      return { ...applyFreezes(d), partial, history: [...applyFreezes(d).history, record] };
     });
 
   const openChapter = (b, n) => {
@@ -60,17 +70,20 @@ export default function App() {
 
   return (
     <div className="app-container">
-      <div className="sidebar">
+      {data.hideSide && <button className="show-side" onClick={() => toggle("hideSide")}>☰ Show side panel</button>}
+      <div className="sidebar" hidden={data.hideSide}>
+        <button className="hide-btn" onClick={() => toggle("hideSide")}>Hide side panel</button>
         <button className="back-home-btn" onClick={() => setHome(true)}>← Home</button>
         <nav className="views">
-          {[["type", "Type"], ["stats", "Stats"], ["map", "Map"]].map(([id, label]) => (
+          {[["type", "Type"], ["stats", "Stats"], ["map", "Map"], ["shop", "Shop"]].map(([id, label]) => (
             <button key={id} className={view === id ? "active" : ""} onClick={() => setView(id)}>{label}</button>
           ))}
         </nav>
+        <div className="gems">💎 {gemBalance(data)}</div>
         <label className="translation">
           Translation
           <select value={translation} onChange={(e) => setData({ ...data, translation: e.target.value })}>
-            {TRANSLATIONS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {[...TRANSLATIONS, ...data.owned].map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </label>
         <div className="testament-toggle">
@@ -91,15 +104,18 @@ export default function App() {
         </div>
       </div>
       <div className="main-content">
-        {view === "stats" && <Stats history={data.history} />}
-        {view === "map" && <BibleMap history={data.history} onOpen={openChapter} />}
+        {view === "stats" && <Stats history={data.history} frozen={data.frozen} translation={translation} />}
+        {view === "map" && <BibleMap history={data.history} started={started} translation={translation} onOpen={openChapter} />}
+        {view === "shop" && <Shop data={data} setData={setData} />}
         {view === "type" && (
           <>
-        <div className="chapter-nav">
+        {data.hideTop && <button className="hide-btn" onClick={() => toggle("hideTop")}>Show chapter panel</button>}
+        <div className="chapter-nav" hidden={data.hideTop}>
+          <button className="hide-btn" onClick={() => toggle("hideTop")}>Hide chapter panel</button>
           <h3>{book ? book.name : "Select a book"}</h3>
           <div className="chapters-list">
             {book && Array.from({ length: book.chapters }, (_, i) => i + 1).map((n) => (
-              <button key={n} className={`chapter-item ${done.has(`${book.id}.${n}`) ? "done" : ""} ${chapter === n ? "active" : ""}`} onClick={() => setChapter(n)}>{n}</button>
+              <button key={n} className={`chapter-item ${done.has(`${book.id}.${n}`) ? "done" : started.has(`${book.id}.${n}`) ? "started" : ""} ${chapter === n ? "active" : ""}`} onClick={() => setChapter(n)}>{n}</button>
             ))}
           </div>
         </div>
@@ -110,11 +126,11 @@ export default function App() {
             <p>Loading…</p>
           ) : loaded.error ? (
             <>
-              <p>Couldn’t load this chapter: {loaded.error}. Check your connection and try again.</p>
+              <p>Couldn't load this chapter: {loaded.error}. Check your connection and try again.</p>
               <button className="cta-button" onClick={() => setRetry(retry + 1)}>Try again</button>
             </>
           ) : (
-            <Typing key={key} verses={loaded.verses} title={`${book.name} ${chapter}`} saved={data.partial[key]} onSave={savePartial} onComplete={complete} />
+            <Typing key={key} verses={loaded.verses} title={`${book.name} ${chapter}`} saved={data.partial[key]} onSave={savePartial} onComplete={complete} onView={setView} />
           )}
         </div>
           </>

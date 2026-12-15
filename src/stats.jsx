@@ -19,20 +19,20 @@ function Chart({ title, values, unit }) {
     );
 }
 
-export default function Stats({ history }) {
+export default function Stats({ history, frozen, translation }) {
     if (!history.length)
     return <p>No stats yet. Finish a chapter and your results will show up here.</p>;
 
-    const streak = streaks(history);
+    const streak = streaks(history, frozen);
     const recent = history.slice(-30);
     const cards = [
-        ["Current streak", `${streak.current} days`],
-        ["Best streak", `${streak.best} days`],
-        ["Chapters read", completed(history).size],
-        ["Average WPM", average(history, "wpm")],
-        ["Best WPM", Math.max(...history.map((h) => h.wpm))],
-        ["Average accuracy", `${average(history, "accuracy")}%`],
-        ["Time typing", `${Math.round(history.reduce((s, h) => s + h.seconds, 0) / 60)} min`],
+    ["Current streak", `${streak.current} weeks`],
+    ["Best streak", `${streak.best} weeks`],
+    [`Chapters read (${translation})`, completed(history, translation).size],
+    ["Average WPM", average(history, "wpm")],
+    ["Best WPM", Math.max(...history.map((h) => h.wpm))],
+    ["Average accuracy", `${average(history, "accuracy")}%`],
+    ["Time typing", `${Math.round(history.reduce((s, h) => s + h.seconds, 0) / 60)} min`],
     ];
 
     return (
