@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { BOOKS, TRANSLATIONS, fetchBooks, fetchChapter, fetchTranslations, fullName } from "./bible";
-import BibleMap from "./BibleMap";
+import BibleMap from "./biblemap.jsx";
 import Home from "./Home";
 import PanelButton from "./PanelButton";
 import Shop from "./Shop";
 import { applyFreezes, completed, gemBalance, streaks } from "./stats";
-import Stats from "./Stats.jsx";
+import Stats from "./stats.jsx";
 import { load, save } from "./storage";
 import Typing from "./Typing";
 
